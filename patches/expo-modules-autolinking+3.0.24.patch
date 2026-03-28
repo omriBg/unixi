@@ -1,0 +1,53 @@
+diff --git a/node_modules/expo-modules-autolinking/build/platforms/apple/apple.js b/node_modules/expo-modules-autolinking/build/platforms/apple/apple.js
+index 47487c0..aec65f8 100644
+--- a/node_modules/expo-modules-autolinking/build/platforms/apple/apple.js
++++ b/node_modules/expo-modules-autolinking/build/platforms/apple/apple.js
+@@ -136,14 +136,18 @@ ${generateReactDelegateHandlers(reactDelegateHandlerModules, debugOnlyReactDeleg
+ }
+ `;
+ }
++function swiftImportLine(moduleName) {
++    // Swift 6: bare `import Expo` conflicts with `internal import Expo` used elsewhere in the same target.
++    return moduleName === 'Expo' ? 'internal import Expo' : `import ${moduleName}`;
++}
+ function generateCommonImportList(swiftModules) {
+-    return swiftModules.map((moduleName) => `import ${moduleName}`).join('\n');
++    return swiftModules.map((moduleName) => swiftImportLine(moduleName)).join('\n');
+ }
+ function generateDebugOnlyImportList(swiftModules) {
+     if (!swiftModules.length) {
+         return '';
+     }
+-    return (wrapInDebugConfigurationCheck(0, swiftModules.map((moduleName) => `import ${moduleName}`).join('\n')) + '\n');
++    return (wrapInDebugConfigurationCheck(0, swiftModules.map((moduleName) => swiftImportLine(moduleName)).join('\n')) + '\n');
+ }
+ function generateModuleClasses(classNames, debugOnlyClassName) {
+     const commonClassNames = formatArrayOfClassNames(classNames);
+diff --git a/node_modules/expo-modules-autolinking/src/platforms/apple/apple.ts b/node_modules/expo-modules-autolinking/src/platforms/apple/apple.ts
+index 1ad0d2f..4449e0d 100644
+--- a/node_modules/expo-modules-autolinking/src/platforms/apple/apple.ts
++++ b/node_modules/expo-modules-autolinking/src/platforms/apple/apple.ts
+@@ -186,8 +186,13 @@ ${generateReactDelegateHandlers(reactDelegateHandlerModules, debugOnlyReactDeleg
+ `;
+ }
+ 
++function swiftImportLine(moduleName: string): string {
++  // Swift 6: bare `import Expo` conflicts with `internal import Expo` used elsewhere in the same target.
++  return moduleName === 'Expo' ? 'internal import Expo' : `import ${moduleName}`;
++}
++
+ function generateCommonImportList(swiftModules: string[]): string {
+-  return swiftModules.map((moduleName) => `import ${moduleName}`).join('\n');
++  return swiftModules.map((moduleName) => swiftImportLine(moduleName)).join('\n');
+ }
+ 
+ function generateDebugOnlyImportList(swiftModules: string[]): string {
+@@ -198,7 +203,7 @@ function generateDebugOnlyImportList(swiftModules: string[]): string {
+   return (
+     wrapInDebugConfigurationCheck(
+       0,
+-      swiftModules.map((moduleName) => `import ${moduleName}`).join('\n')
++      swiftModules.map((moduleName) => swiftImportLine(moduleName)).join('\n')
+     ) + '\n'
+   );
+ }
